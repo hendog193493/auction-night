@@ -4,9 +4,9 @@ import type { Command, DraftView, GameStore, Item, View } from './types';
 import { DEFAULT_SETTINGS } from './types';
 
 const item = (n: number, name: string, tags: string[] = []): Item => ({
-  id: `demo:${n}`,
+  id: `i${n}`,
   name,
-  ratings: [5 + (n % 4), 4 + (n % 5), 6, 3 + (n % 6)],
+  ratings: null,
   tags,
 });
 
@@ -20,7 +20,7 @@ export const SAMPLE_ITEMS: Item[] = [
 
 const draft: DraftView = {
   settings: { ...DEFAULT_SETTINGS, categoryId: 'demo' },
-  category: { id: 'demo', name: 'Estate sale finds', stats: ['Charm', 'Value', 'Age', 'Use'] },
+  category: { id: 'demo', name: 'Estate sale finds' },
   scenarioPrompt: null,
   drafters: [
     { name: 'Sam', money: 14, roster: [{ item: SAMPLE_ITEMS[0], price: 6 }], skipsLeft: 1 },
