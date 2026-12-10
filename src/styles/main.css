@@ -1,0 +1,208 @@
+:root {
+  --felt: #1f4d3a;
+  --felt-dark: #173b2c;
+  --white: #ffffff;
+  --black: #000000;
+  --red: #d7261e;
+  --cobalt: #1f4fbf;
+  --tag: #f2c230;
+  --display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --text: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--felt);
+  color: var(--white);
+  font: 400 1.0625rem/1.45 var(--text);
+  overflow-x: hidden;
+}
+#app {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: max(1rem, env(safe-area-inset-top)) 1rem max(1.5rem, env(safe-area-inset-bottom));
+}
+.wide #app { max-width: 60rem; }
+
+h1, h2, h3 { margin: 0 0 .5rem; line-height: 1.05; }
+h1 { font: 800 clamp(2.75rem, 12vw, 4.5rem)/0.95 var(--display); }
+h2 { font: 700 2rem/1 var(--display); }
+h3 { font: 700 1.0625rem/1.3 var(--text); }
+p { margin: 0 0 1rem; max-width: 62ch; }
+a { color: var(--white); }
+.muted { opacity: .78; }
+.stack > * + * { margin-top: 1rem; }
+.row { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; }
+.row > * { flex: 1 1 0; }
+.spacer { height: 1.5rem; }
+
+:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+
+/* Buttons: white auction-house plaques, not pills. */
+button, .btn {
+  appearance: none;
+  min-height: 3.25rem;
+  padding: .75rem 1.1rem;
+  border: 2px solid var(--white);
+  border-radius: 4px;
+  background: var(--white);
+  color: var(--black);
+  font: 700 1.0625rem/1.2 var(--text);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+button.ghost, .btn.ghost { background: transparent; color: var(--white); }
+button.small { min-height: 2.75rem; padding: .5rem .8rem; font-size: .95rem; }
+button[disabled] { opacity: .4; cursor: not-allowed; }
+button.block { width: 100%; }
+button.p1 { background: var(--red); border-color: var(--red); color: var(--white); }
+button.p2 { background: var(--cobalt); border-color: var(--cobalt); color: var(--white); }
+.back {
+  background: none; border: 0; color: var(--white); padding: .5rem 0; min-height: 2.75rem;
+  font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+}
+
+/* Choice groups (segmented, real radio inputs for a11y). */
+fieldset { border: 0; margin: 0 0 1.25rem; padding: 0; }
+legend { font-weight: 700; margin-bottom: .5rem; padding: 0; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.choices.four { grid-template-columns: repeat(4, 1fr); }
+.choice input { position: absolute; opacity: 0; pointer-events: none; }
+.choice span {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  min-height: 3.25rem; padding: .5rem; border: 2px solid rgb(255 255 255 / .55);
+  border-radius: 4px; font-weight: 600;
+}
+.choice.big span { min-height: 5rem; font: 700 1.6rem/1 var(--display); }
+.choice input:checked + span { background: var(--white); color: var(--black); border-color: var(--white); }
+.choice input:disabled + span { opacity: .4; }
+.choice input:focus-visible + span { outline: 3px solid var(--white); outline-offset: 3px; }
+.stepper { display: flex; align-items: center; gap: .75rem; }
+.stepper output { font: 700 2rem/1 var(--display); min-width: 3ch; text-align: center; }
+.stepper button { width: 3.25rem; padding: 0; font-size: 1.5rem; }
+
+input[type="text"], input[type="number"], textarea, select {
+  width: 100%; min-height: 3.25rem; padding: .7rem .8rem;
+  border: 2px solid var(--white); border-radius: 0; background: var(--felt-dark);
+  color: var(--white); font: 400 1.0625rem var(--text);
+}
+textarea { min-height: 10rem; resize: vertical; }
+label.field { display: block; margin-bottom: 1rem; font-weight: 700; }
+label.field > input, label.field > textarea, label.field > select { margin-top: .4rem; font-weight: 400; }
+.error { background: var(--black); color: var(--white); border-left: 6px solid var(--red); padding: .75rem 1rem; }
+
+/* Price tag: the only place yellow lives. */
+.tag {
+  display: inline-flex; align-items: center; gap: .35rem;
+  background: var(--tag); color: var(--black);
+  font: 800 1.5rem/1 var(--display);
+  padding: .3rem .7rem .3rem 1.2rem;
+  clip-path: polygon(.65rem 0, 100% 0, 100% 100%, .65rem 100%, 0 50%);
+  position: relative;
+}
+.tag::before {
+  content: ""; position: absolute; left: .45rem; top: 50%; width: .3rem; height: .3rem;
+  margin-top: -.15rem; border-radius: 50%; background: var(--felt);
+}
+.tag.big { font-size: 2.5rem; padding: .4rem 1rem .4rem 1.7rem; }
+
+/* Lot card: catalogue paper. */
+.lot :focus-visible, .qr :focus-visible { outline-color: var(--black); }
+.lot {
+  background: var(--white); color: var(--black);
+  padding: 1rem 1.1rem 1.25rem; position: relative;
+}
+.lot .lotno { font: 700 1rem/1 var(--display); letter-spacing: .02em; }
+.lot .name { font: 800 clamp(2.25rem, 10vw, 3.25rem)/0.95 var(--display); margin: .5rem 0 .75rem; overflow-wrap: anywhere; }
+.lot .cat { font-size: .95rem; }
+.lot .status { margin-top: .75rem; font-weight: 600; min-height: 1.45em; }
+
+/* Paddles: the one bold thing. Raised when that player holds the high bid. */
+.bidders { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.25rem 0 .5rem; }
+.bidder { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.paddle {
+  --c: var(--red);
+  width: 5.5rem; display: flex; flex-direction: column; align-items: center;
+  transform: translateY(1.25rem); transition: transform .28s cubic-bezier(.3, 1.5, .5, 1);
+}
+.paddle .face {
+  width: 5.5rem; height: 5.5rem; border-radius: 50%; background: var(--c);
+  display: grid; place-items: center; color: var(--white);
+  font: 900 2.25rem/1 var(--display); border: 3px solid var(--white);
+}
+.paddle .handle { width: .9rem; height: 2.5rem; background: var(--black); border-radius: 0 0 3px 3px; }
+.paddle.p2 { --c: var(--cobalt); }
+.paddle.up { transform: translateY(-.5rem) rotate(-6deg); }
+.p2 .paddle.up, .paddle.p2.up { transform: translateY(-.5rem) rotate(6deg); }
+.bidder .who { font-weight: 700; margin-top: 1.5rem; overflow-wrap: anywhere; }
+.bidder .left { margin-top: .4rem; }
+.bidder.turn .who { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: 1rem; }
+.actions .full { grid-column: 1 / -1; }
+
+/* Sold stamp. */
+.stamp {
+  position: absolute; right: .75rem; top: .9rem;
+  font: 900 2.5rem/1 var(--display); color: var(--red);
+  border: 4px solid currentColor; padding: .1rem .6rem; transform: rotate(-12deg);
+  animation: stamp .32s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+.stamp.p2 { color: var(--cobalt); }
+.stamp.void { color: var(--black); font-size: 1.75rem; }
+@keyframes stamp { from { transform: rotate(-12deg) scale(2.2); opacity: 0; } to { transform: rotate(-12deg) scale(1); opacity: 1; } }
+
+/* Rosters. */
+.rosters { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.wide .rosters { gap: 2rem; }
+.roster { border-top: 6px solid var(--red); padding-top: .5rem; min-width: 0; }
+.roster.p2 { border-color: var(--cobalt); }
+.roster ol { list-style: none; margin: .5rem 0 0; padding: 0; }
+.roster li { padding: .45rem 0; border-bottom: 1px solid rgb(255 255 255 / .25); display: flex; justify-content: space-between; gap: .5rem; overflow-wrap: anywhere; }
+.roster li.empty { opacity: .55; font-style: italic; }
+.roster li > span:first-child { min-width: 0; }
+.roster .paid { font: 700 1.05rem/1.2 var(--display); color: var(--tag); white-space: nowrap; }
+
+.verdict h1 { margin-bottom: 1rem; }
+.verdict .lines p { font-size: 1.15rem; }
+.verdict .winner-red { color: var(--white); background: var(--red); display: inline-block; padding: 0 .3rem; }
+
+/* Room code. */
+.code { font: 900 clamp(4rem, 22vw, 6.5rem)/1 var(--display); letter-spacing: .08em; }
+.qr { background: var(--white); padding: .75rem; width: 12rem; height: 12rem; }
+.qr svg, .qr img { width: 100%; height: 100%; display: block; }
+.people { list-style: none; padding: 0; margin: 0; }
+.people li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .6rem 0; border-bottom: 1px solid rgb(255 255 255 / .25); }
+.dot { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; margin-right: .5rem; vertical-align: middle; background: var(--white); }
+.dot.p1 { background: var(--red); } .dot.p2 { background: var(--cobalt); }
+.timer { font: 800 1.5rem/1 var(--display); }
+
+/* Secret card for imposter. */
+.secret { background: var(--black); color: var(--white); padding: 2rem 1.25rem; text-align: center; border: 2px solid var(--white); }
+.secret .word { font: 800 3rem/1 var(--display); margin: .75rem 0; overflow-wrap: anywhere; }
+
+.home-title { margin-top: 2rem; }
+.menu { display: grid; gap: .75rem; margin-top: 2rem; }
+.menu .secondary { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+
+.howto ol { padding-left: 1.25rem; } .howto li { margin-bottom: .6rem; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (min-width: 48rem) {
+  body { font-size: 1.125rem; }
+  .bidders { gap: 4rem; }
+  .paddle, .paddle .face { width: 7rem; } .paddle .face { height: 7rem; font-size: 3rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
