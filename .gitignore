@@ -1,4 +1,5 @@
-node_modules/
-dist/
-.env*
-.brain/
+node_modules
+dist
+dev-dist
+coverage
+*.log
