@@ -290,7 +290,11 @@ export function createGuestStore(opts: GuestOptions): RoomStore {
   const status = (s: RoomStatus, error: string) => set({ ...view, room: { ...view.room!, status: s }, deadline: null, error });
 
   let gotFirst: () => void = () => {};
-  const first = new Promise<void>((r) => (gotFirst = r));
+  let failFirst: (e: Error) => void = () => {};
+  const first = new Promise<void>((res, rej) => {
+    gotFirst = res;
+    failFirst = rej;
+  });
   const ready = (async () => {
     try {
       conn = await opts.transport.join(opts.code);
@@ -309,6 +313,7 @@ export function createGuestStore(opts: GuestOptions): RoomStore {
       if (msg.t === 'bye') {
         removed = true;
         status('removed', 'The host removed you from this room.');
+        failFirst(new Error(view.error!));
       } else if (msg.t === 'view') {
         set({ ...msg.view, deadline: msg.msLeft === null ? null : now() + msg.msLeft });
         gotFirst();
@@ -316,6 +321,7 @@ export function createGuestStore(opts: GuestOptions): RoomStore {
     });
     conn.onClose(() => {
       if (!removed) status('host-left', 'The host left the room. Ask them to start a new one, then join with the new code.');
+      failFirst(new Error(view.error ?? 'Disconnected.'));
     });
     conn.send(JSON.stringify({ t: 'hello', name: opts.name, token } satisfies ToHost));
     await first;
