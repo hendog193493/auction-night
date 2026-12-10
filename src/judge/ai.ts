@@ -2,7 +2,7 @@
 import type { Drafter, DraftState, Four, Item, JudgeResult, Seat } from '../contracts/types';
 import { rng, subSeed } from '../engine/rng';
 
-const STATS = [0, 1, 2, 3] as const;
+const STATS: number[] = [0, 1, 2, 3];
 
 export function itemScore(item: Item, weights: Four<number>): number {
   const r = item.ratings ?? [0, 0, 0, 0];
