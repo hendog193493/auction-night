@@ -36,9 +36,9 @@ export function choices(legend: string, name: string, opts: [string, string, boo
 
 /** A − value + stepper. data-step carries the setting name. */
 export function stepper(label: string, key: string, value: number, display = String(value)) {
-  return html`<fieldset><legend>${label}</legend><div class="stepper">
+  return html`<div class="term" role="group" aria-labelledby="term-${key}"><span class="term-label" id="term-${key}">${label}</span><div class="stepper">
     <button type="button" class="ghost" data-action="step" data-step="${key}" data-delta="-1" data-key="${key}-" aria-label="Less ${label.toLowerCase()}">−</button>
     <output aria-live="polite">${display}</output>
     <button type="button" class="ghost" data-action="step" data-step="${key}" data-delta="1" data-key="${key}+" aria-label="More ${label.toLowerCase()}">+</button>
-  </div></fieldset>`;
+  </div></div>`;
 }

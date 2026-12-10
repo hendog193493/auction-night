@@ -24,7 +24,7 @@ export const categoryLine = (d: DraftView) =>
     <h3 style="flex:2 1 auto;margin:0">${d.category.name ?? 'Hidden category'}</h3>
     <span class="muted" style="flex:0 0 auto">${d.poolLeft} lots left</span>
   </div>
-  ${d.scenarioPrompt ? html`<p>${d.scenarioPrompt}</p>` : ''}`;
+  ${d.scenarioPrompt ? html`<p>Build the best ${d.scenarioPrompt}.</p>` : ''}`;
 
 export const eventKey = (e: DraftEvent | null) =>
   e ? `${e.kind}:${e.item.id}:${'seat' in e ? e.seat : ''}:${'price' in e ? e.price : ''}` : '';

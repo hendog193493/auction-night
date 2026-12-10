@@ -46,7 +46,7 @@ function verdict(view: View, d: DraftView) {
 export function showdownScreen(view: View, d: DraftView) {
   return html`<h2>Showdown</h2>
     <h3>${d.category.name ?? 'Hidden category'}</h3>
-    ${d.scenarioPrompt ? html`<p>${d.scenarioPrompt}</p>` : ''}
+    ${d.scenarioPrompt ? html`<p>Build the best ${d.scenarioPrompt}.</p>` : ''}
     ${d.result ? verdict(view, d) : decide(view, d)}
     <div class="spacer"></div>${rosters(d)}`;
 }

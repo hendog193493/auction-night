@@ -17,35 +17,51 @@ const customId = (name: string, items: string[]) => {
   return typeof c === 'string' ? '' : c.id;
 };
 
+/** The category on a catalogue card, with a picker and a random pick. */
+function card(label: string, name: string, note: string, controls: unknown) {
+  return html`<section class="catalogue" aria-label="${label}">
+    <p class="cat-label">${label}</p>
+    <p class="cat-name" aria-live="polite">${name}</p>
+    ${note ? html`<p class="cat-note">${note}</p>` : ''}
+    <div class="cat-controls">${controls}</div>
+  </section>`;
+}
+// The list keeps a fixed first line so it never repeats the name shown above it.
+const browse = (what: string) => html`<option value="" selected disabled>${what}</option>`;
+const randomButton = html`<button type="button" class="ink" data-action="random-pick" data-key="random">Pick at random</button>`;
+
 function categoryPicker(s: DraftSettings) {
   if (s.mode === 'build') {
     if (!scenarios.length) return html`<p class="muted">No scenarios yet. Pick another mode.</p>`;
-    return html`<label class="field">Scenario
-      <select data-setting="scenarioId">${scenarios.map(
-        (sc) => html`<option value="${sc.id}" ${sc.id === s.scenarioId ? html`selected` : ''}>${sc.prompt}</option>`,
-      )}</select></label>`;
+    const sc = scenarios.find((x) => x.id === s.scenarioId) ?? scenarios[0];
+    const cat = categories.find((c) => c.id === sc.categoryId);
+    return card('Build the best', sc.prompt, cat ? `Lots from ${cat.name}` : '', html`
+      <label><span class="sr-only">Change scenario</span><select data-setting="scenarioId">${browse(`Browse all ${scenarios.length}`)}${scenarios.map(
+        (x) => html`<option value="${x.id}">${x.prompt}</option>`,
+      )}</select></label>${randomButton}`);
   }
   if (s.mode === 'blind') {
-    return html`<label class="field">Pick from
-      <select data-setting="group"><option value="">Any group</option>${groups.map(
+    return card('Category', 'Hidden until the showdown', 'A category is drawn at random when the draft starts.', html`
+      <label><span class="sr-only">Draw from</span><select data-setting="group"><option value="">Any group</option>${groups.map(
         (g) => html`<option value="${g}" ${g === s.group ? html`selected` : ''}>${groupLabel[g] ?? g}</option>`,
-      )}</select></label>
-      <p class="muted">The category stays hidden until the showdown.</p>`;
+      )}</select></label>`);
   }
   if (s.mode === 'custom') {
     const saved = loadCustom();
     if (!saved.length) return html`<p>You have no custom categories yet. <button type="button" class="small ghost" data-action="go" data-to="custom">Make a category</button></p>`;
-    return html`<label class="field">Your category
-      <select data-setting="custom">${saved.map(
-        (c) => html`<option value="${c.id}" ${customId(c.name, c.items) === s.categoryId ? html`selected` : ''}>${c.name}</option>`,
-      )}</select></label>`;
+    const current = saved.find((c) => customId(c.name, c.items) === s.categoryId);
+    return card('Your category', current?.name ?? 'Pick one below', current ? `${current.items.length} lots` : '', html`
+      <label><span class="sr-only">Change category</span><select data-setting="custom">${browse(`Browse all ${saved.length}`)}${saved.map(
+        (c) => html`<option value="${c.id}">${c.name}</option>`,
+      )}</select></label>${saved.length > 1 ? randomButton : ''}`);
   }
-  return html`<label class="field">Category
-    <select data-setting="categoryId">${groups.map(
+  const cat = categories.find((c) => c.id === s.categoryId);
+  return card('Category', cat?.name ?? 'Pick a category', cat ? (groupLabel[cat.group] ?? cat.group) : '', html`
+    <label><span class="sr-only">Change category</span><select data-setting="categoryId">${browse(`Browse all ${categories.length}`)}${groups.map(
       (g) => html`<optgroup label="${groupLabel[g] ?? g}">${categories
         .filter((c) => c.group === g)
-        .map((c) => html`<option value="${c.id}" ${c.id === s.categoryId ? html`selected` : ''}>${c.name}</option>`)}</optgroup>`,
-    )}</select></label>`;
+        .map((c) => html`<option value="${c.id}">${c.name}</option>`)}</optgroup>`,
+    )}</select></label>${randomButton}`);
 }
 
 /** The settings form. Every change is sent to the store; the host is the source of truth. */
@@ -62,9 +78,11 @@ export function settingsForm(view: View) {
     ], s.mode)}
     ${s.judge === 'ai' ? html`<p class="muted">Custom categories have no ratings, so they need a Friend judge.</p>` : ''}
     ${categoryPicker(s)}
-    ${stepper('Budget', 'budget', s.budget, money(s.budget))}
-    ${stepper('Roster size', 'rosterSize', s.rosterSize)}
-    ${stepper('Skips each', 'skips', s.skips)}
+    <div class="terms">
+      ${stepper('Budget each', 'budget', s.budget, money(s.budget))}
+      ${stepper('Roster size', 'rosterSize', s.rosterSize)}
+      ${stepper('Skips each', 'skips', s.skips)}
+    </div>
     ${online
       ? html`${choices('Turn timer', 'turnSeconds', [['10', '10s'], ['20', '20s'], ['30', '30s'], ['45', '45s']], String(s.turnSeconds), 'four')}
         ${choices('Vote length', 'voteSeconds', [['15', '15s'], ['30', '30s'], ['45', '45s'], ['60', '60s']], String(s.voteSeconds), 'four')}`
@@ -78,8 +96,8 @@ export function setupScreen(view: View, ui: Ui) {
     ${settingsForm(view)}
     <fieldset><legend>Drafters</legend>
       <div class="row">
-        <label class="field"><span class="sr-only">Drafter 1 name</span><input type="text" maxlength="20" data-name="0" value="${ui.names[0]}" placeholder="Drafter 1" autocomplete="off"></label>
-        <label class="field"><span class="sr-only">Drafter 2 name</span><input type="text" maxlength="20" data-name="1" value="${ui.names[1]}" placeholder="Drafter 2" autocomplete="off"></label>
+        <label class="field paddle-name"><span><span class="dot p1"></span>Paddle 1</span><input type="text" maxlength="20" data-name="0" value="${ui.names[0]}" placeholder="Drafter 1" autocomplete="off"></label>
+        <label class="field paddle-name"><span><span class="dot p2"></span>Paddle 2</span><input type="text" maxlength="20" data-name="1" value="${ui.names[1]}" placeholder="Drafter 2" autocomplete="off"></label>
       </div>
     </fieldset>
     <button class="block" type="submit" data-key="start">Start the draft</button>

@@ -163,6 +163,24 @@ export function mountApp(root: HTMLElement, live: HTMLElement, opts: AppOptions 
     },
     'play-imposter': () => ((ui = { ...ui, route: 'imposter-setup' }), useStore(openLocal())),
     host: () => set({ route: 'host' }),
+    'random-pick': () => {
+      const s = view().settings;
+      // Never "pick" the one already showing.
+      const pick = <T extends { id: string }>(list: T[], current: string | null) => {
+        const pool = list.length > 1 ? list.filter((x) => x.id !== current) : list;
+        return pool[Math.floor(Math.random() * pool.length)];
+      };
+      if (s.mode === 'build') {
+        const sc = pick(scenarios, s.scenarioId);
+        if (sc) settings({ scenarioId: sc.id });
+      } else if (s.mode === 'custom') {
+        const c = pick(loadCustom(), null);
+        if (c) setSetting('custom', c.id);
+      } else {
+        const c = pick(categories, s.categoryId);
+        if (c) settings({ categoryId: c.id });
+      }
+    },
     step: (el) => {
       const key = el.dataset.step as keyof typeof LIMITS;
       const [lo, hi] = LIMITS[key];
