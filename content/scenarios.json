@@ -1,0 +1,14 @@
+[
+{"id":"last-second-shot","prompt":"crew for a last-second shot","categoryId":"basketball-legends","weights":[0.4,0.05,0.15,0.4]},
+{"id":"all-out-attack","prompt":"five-a-side team that never stops attacking","categoryId":"soccer-legends","weights":[0.45,0.2,0.05,0.3]},
+{"id":"skyscraper-night","prompt":"team to survive one night in a locked skyscraper","categoryId":"action-heroes","weights":[0.35,0.35,0.2,0.1]},
+{"id":"casino-heist","prompt":"crew for a casino heist","categoryId":"movie-thieves","weights":[0.4,0.2,0.1,0.3]},
+{"id":"dungeon-party","prompt":"party for a long dungeon crawl","categoryId":"game-companions","weights":[0.5,0.1,0.3,0.1]},
+{"id":"picky-kids-pizza","prompt":"pizza for a table of picky kids","categoryId":"pizza-toppings","weights":[0.15,0.6,0.15,0.1]},
+{"id":"hot-beach-picnic","prompt":"picnic for a hot day at the beach","categoryId":"picnic-foods","weights":[0.25,0.25,0.1,0.4]},
+{"id":"villain-team-up","prompt":"villain team-up to take over the world","categoryId":"animated-villains","weights":[0.3,0.45,0.05,0.2]},
+{"id":"cursed-ring","prompt":"company to carry a cursed ring across the map","categoryId":"lotr-characters","weights":[0.25,0.15,0.1,0.5]},
+{"id":"office-powers","prompt":"set of powers for a boring office job","categoryId":"superpowers","weights":[0.1,0.6,0.25,0.05]},
+{"id":"after-party-run","prompt":"food run after a late party","categoryId":"late-night-food","weights":[0.3,0.4,0.2,0.1]},
+{"id":"castle-defense","prompt":"animal army to defend a castle","categoryId":"animal-fighters","weights":[0.4,0.1,0.4,0.1]}
+]
