@@ -1,7 +1,7 @@
 // UI-local state: navigation, typed names and pass-the-phone steps. Game state lives in the store.
 import type { DraftEvent } from '../contracts';
 
-export type Route = 'home' | 'setup' | 'howto' | 'join' | 'custom' | 'imposter-setup';
+export type Route = 'home' | 'setup' | 'howto' | 'join' | 'host' | 'custom' | 'imposter-setup';
 
 export interface Ui {
   route: Route;

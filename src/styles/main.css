@@ -167,7 +167,7 @@ label.field > input, label.field > textarea, label.field > select { margin-top: 
 .roster.p2 { border-color: var(--cobalt); }
 .roster ol { list-style: none; margin: .5rem 0 0; padding: 0; }
 .roster li { padding: .45rem 0; border-bottom: 1px solid rgb(255 255 255 / .25); display: flex; justify-content: space-between; gap: .5rem; overflow-wrap: anywhere; }
-.roster li.empty { opacity: .55; font-style: italic; }
+.roster li.empty { opacity: .7; font-style: italic; }
 .roster li > span:first-child { min-width: 0; }
 .roster .paid { font: 700 1.05rem/1.2 var(--display); color: var(--tag); white-space: nowrap; }
 

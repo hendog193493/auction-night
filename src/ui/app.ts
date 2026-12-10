@@ -1,5 +1,5 @@
 import QRCode from 'qrcode';
-import type { Command, DraftAction, DraftSettings, GameStore, Seat, View } from '../contracts';
+import type { Command, DraftAction, DraftSettings, Seat, View } from '../contracts';
 import { fromHash, loadCustom, parseItems, saveCustom, shareLink, validate } from './custom';
 import type { Html } from './html';
 import { html } from './html';
@@ -7,22 +7,26 @@ import { categories, scenarios } from './content';
 import { draftScreen, eventKey, eventText } from './screens/draft';
 import { imposterScreen, imposterSetup, MAX_PLAYERS } from './screens/imposter';
 import { customScreen, homeScreen, howtoScreen } from './screens/pages';
-import { guestLobby, hostLobby, joinScreen, statusScreen, validateJoin } from './screens/room';
+import { guestLobby, hostLobby, hostScreen, joinScreen, statusScreen, validateJoin } from './screens/room';
 import { LIMITS, setupScreen } from './screens/setup';
 import { showdownScreen } from './screens/showdown';
 import { initialUi, type Route, type Ui } from './state';
-import { openGuest, openHost, openLocal } from './stores';
+import { type AppStore, openGuest, openHost, openLocal } from './stores';
 
 const STAMP_MS = 1600;
+// randomUUID needs a secure context; plain http on a LAN phone test does not have one.
+const newId = () => (globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`);
 
-export interface AppOptions { store?: GameStore }
+export interface AppOptions { store?: AppStore }
 
 export function mountApp(root: HTMLElement, live: HTMLElement, opts: AppOptions = {}) {
   let ui = initialUi();
-  let store: GameStore | null = null;
+  let store: AppStore | null = null;
   let unsub = () => {};
   let lastKey = '';
   let stampTimer = 0;
+  let highKey = '';
+  let pendingFocus: string | undefined;
 
   const view = () => store!.getView();
   const send = (cmd: Command) => store?.send(cmd);
@@ -31,8 +35,9 @@ export function mountApp(root: HTMLElement, live: HTMLElement, opts: AppOptions 
     render();
   };
 
-  function useStore(next: GameStore | null) {
+  function useStore(next: AppStore | null) {
     unsub();
+    store?.leave?.();
     store = next;
     lastKey = '';
     unsub = next ? next.subscribe(onView) : () => {};
@@ -62,6 +67,7 @@ export function mountApp(root: HTMLElement, live: HTMLElement, opts: AppOptions 
         home: homeScreen,
         howto: howtoScreen,
         join: () => joinScreen(ui),
+        host: () => hostScreen(ui),
         custom: () => customScreen(ui),
         setup: homeScreen,
         'imposter-setup': homeScreen,
@@ -76,22 +82,40 @@ export function mountApp(root: HTMLElement, live: HTMLElement, opts: AppOptions 
       const d = v.game.draft;
       body = d.phase.kind === 'showdown' && !ui.stamp ? showdownScreen(v, d) : draftScreen(v, d, ui);
     } else if (v.game?.type === 'imposter') body = imposterScreen(v, v.game.imposter, ui);
-    else if (v.room) body = v.room.isHost ? hostLobby(v) : guestLobby(v);
+    else if (v.room) body = v.room.isHost ? hostLobby(v, ui) : guestLobby(v);
     else body = ui.route === 'imposter-setup' ? imposterSetup(ui) : setupScreen(v, ui);
     return html`${err}${body}`;
   }
 
   function render() {
-    const focusKey = (document.activeElement as HTMLElement | null)?.dataset?.key;
+    const focusKey = (document.activeElement as HTMLElement | null)?.dataset?.key ?? pendingFocus;
     document.body.classList.toggle('wide', store?.getView().game?.type === 'draft');
     root.innerHTML = screen().s;
-    if (focusKey) root.querySelector<HTMLElement>(`[data-key="${CSS.escape(focusKey)}"]`)?.focus();
+    const target = focusKey ? root.querySelector<HTMLElement>(`[data-key="${CSS.escape(focusKey)}"]`) : null;
+    target?.focus();
+    // Keep the key while the stamp hides the buttons, so focus returns when they come back.
+    pendingFocus = target ? undefined : focusKey;
+    raisePaddle();
     tick();
     root.querySelectorAll<HTMLElement>('[data-qr]').forEach((el) => {
       QRCode.toString(el.dataset.qr!, { type: 'svg', margin: 0 })
         .then((svg) => (el.innerHTML = svg))
         .catch(() => (el.textContent = 'QR code unavailable. Share the room code instead.'));
     });
+  }
+
+  // The page is rebuilt on every view, so replay the raise only when the high bid changes.
+  function raisePaddle() {
+    const g = store?.getView().game;
+    const p = g?.type === 'draft' ? g.draft.phase : null;
+    const key = p?.kind === 'bidding' && p.high ? `${p.item.id}:${p.high.seat}:${p.high.amount}` : '';
+    const el = root.querySelector<HTMLElement>('.paddle.up');
+    if (key && key !== highKey && el) {
+      el.classList.remove('up');
+      el.getBoundingClientRect();
+      el.classList.add('up');
+    }
+    highKey = key;
   }
 
   function tick() {
@@ -112,13 +136,19 @@ export function mountApp(root: HTMLElement, live: HTMLElement, opts: AppOptions 
       const mode = value as DraftSettings['mode'];
       const patch: Partial<DraftSettings> = { mode, scenarioId: null };
       if (mode === 'build' && scenarios[0]) Object.assign(patch, { scenarioId: scenarios[0].id, categoryId: scenarios[0].categoryId });
-      if (mode === 'custom') patch.categoryId = loadCustom()[0] ? `custom:${loadCustom()[0].id}` : '';
-      if (mode === 'standard' || mode === 'blind') patch.categoryId = categories[0]?.id ?? '';
-      settings(patch);
+      if (mode === 'standard') patch.categoryId = categories[0]?.id ?? '';
+      const first = loadCustom()[0];
+      if (mode === 'custom' && first) send({ type: 'custom', name: first.name, items: first.items });
+      else settings(patch);
     } else if (name === 'scenarioId') {
       const sc = scenarios.find((s) => s.id === value);
       if (sc) settings({ scenarioId: sc.id, categoryId: sc.categoryId });
     } else if (name === 'categoryId') settings({ categoryId: value });
+    else if (name === 'group') settings({ group: value || null });
+    else if (name === 'custom') {
+      const c = loadCustom().find((x) => x.id === value);
+      if (c) send({ type: 'custom', name: c.name, items: c.items });
+    }
     else if (name === 'turnSeconds' || name === 'voteSeconds') settings({ [name]: Number(value) });
   }
 
@@ -132,7 +162,7 @@ export function mountApp(root: HTMLElement, live: HTMLElement, opts: AppOptions 
       if (!view().settings.categoryId && categories[0]) settings({ categoryId: categories[0].id });
     },
     'play-imposter': () => ((ui = { ...ui, route: 'imposter-setup' }), useStore(openLocal())),
-    host: () => useStore(openHost()),
+    host: () => set({ route: 'host' }),
     step: (el) => {
       const key = el.dataset.step as keyof typeof LIMITS;
       const [lo, hi] = LIMITS[key];
@@ -176,7 +206,7 @@ export function mountApp(root: HTMLElement, live: HTMLElement, opts: AppOptions 
       set({ custom: { ...ui.custom, note: 'Category deleted.', error: null } });
     },
     'save-import': () => {
-      if (ui.imported) saveCustom([...loadCustom(), { id: crypto.randomUUID(), ...ui.imported }]);
+      if (ui.imported) saveCustom([...loadCustom(), { id: newId(), ...ui.imported }]);
       set({ imported: null, custom: { ...ui.custom, note: 'Saved. Pick Custom mode with a Friend judge to play it.', error: null } });
     },
     'drop-import': () => set({ imported: null }),
@@ -215,6 +245,12 @@ export function mountApp(root: HTMLElement, live: HTMLElement, opts: AppOptions 
       const players = ui.imposterPlayers.map((n, i) => n.trim() || `Player ${i + 1}`);
       send({ type: 'startImposter', players, hint: ui.imposterHint });
     },
+    host: () => {
+      const name = ui.join.name.trim();
+      if (!name) return set({ join: { ...ui.join, error: 'Enter a name so the room knows who you are.' } });
+      ui = { ...ui, join: { ...ui.join, error: null } };
+      useStore(openHost(name));
+    },
     join: () => {
       const { code, name } = ui.join;
       const error = validateJoin(code, name);
@@ -228,7 +264,7 @@ export function mountApp(root: HTMLElement, live: HTMLElement, opts: AppOptions 
       const error = validate(c.name.trim(), items);
       if (error) return set({ custom: { ...c, error, note: null } });
       const list = loadCustom();
-      const entry = { id: c.editing ?? crypto.randomUUID(), name: c.name.trim(), items };
+      const entry = { id: c.editing ?? newId(), name: c.name.trim(), items };
       saveCustom(c.editing ? list.map((x) => (x.id === c.editing ? entry : x)) : [...list, entry]);
       set({ custom: { name: '', items: '', error: null, editing: null, note: `Saved "${entry.name}". Share it from the list below.` } });
     },

@@ -15,7 +15,7 @@ function people(room: RoomInfo, me: string | null) {
   })}</ul>`;
 }
 
-export function hostLobby(view: View) {
+export function hostLobby(view: View, ui: Ui) {
   const room = view.room!;
   const drafters = room.players.filter((p) => p.seat !== null && p.connected).length;
   const canDraft = drafters === 2;
@@ -36,6 +36,8 @@ export function hostLobby(view: View) {
       ${canDraft ? '' : html`<p id="need2" class="muted">You need two drafters in the room to start.</p>`}
     </form>
     <div class="spacer"></div>
+    <label class="row" style="gap:.75rem;margin-bottom:1rem"><input type="checkbox" data-hint ${ui.imposterHint ? html`checked` : ''} style="flex:0 0 1.5rem;height:1.5rem">
+      <span style="flex:1">Give the imposter a hint</span></label>
     <button class="ghost block" data-action="start-imposter-online" data-key="imp" ${canImposter ? '' : html`disabled`}>Play Imposter instead</button>
     ${canImposter ? '' : html`<p class="muted">Imposter needs at least 3 people in the room.</p>`}`;
 }
@@ -76,6 +78,20 @@ export function joinScreen(ui: Ui) {
       </label>
       ${j.error ? html`<p class="error" id="join-err" role="alert">${j.error}</p>` : ''}
       <button class="block" type="submit" data-key="join">Join the room</button>
+    </form>`;
+}
+
+export function hostScreen(ui: Ui) {
+  const j = ui.join;
+  return html`<button class="back" data-action="go" data-to="home">Back</button>
+    <h2>Host a room</h2>
+    <p>You get a 4-digit code to share. You play as Drafter 1 and run the settings.</p>
+    <form data-form="host" novalidate>
+      <label class="field">Your name
+        <input type="text" maxlength="20" autocomplete="nickname" data-join="name" value="${j.name}" aria-describedby="host-err">
+      </label>
+      ${j.error ? html`<p class="error" id="host-err" role="alert">${j.error}</p>` : ''}
+      <button class="block" type="submit" data-key="open">Open the room</button>
     </form>`;
 }
 

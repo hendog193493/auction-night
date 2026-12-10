@@ -1,5 +1,6 @@
 import type { DraftSettings, View } from '../../contracts';
-import { categories, groupLabel, scenarios } from '../content';
+import { makeCustom } from '../../contracts';
+import { categories, groupLabel, groups, scenarios } from '../content';
 import { loadCustom } from '../custom';
 import { choices, html, money, stepper } from '../html';
 import type { Ui } from '../state';
@@ -10,6 +11,12 @@ export const LIMITS = {
   skips: [0, 3],
 } as const satisfies Record<string, readonly [number, number]>;
 
+/** The engine's id for a custom category, so the picker can show which one is live. */
+const customId = (name: string, items: string[]) => {
+  const c = makeCustom(name, items);
+  return typeof c === 'string' ? '' : c.id;
+};
+
 function categoryPicker(s: DraftSettings) {
   if (s.mode === 'build') {
     if (!scenarios.length) return html`<p class="muted">No scenarios yet. Pick another mode.</p>`;
@@ -18,15 +25,21 @@ function categoryPicker(s: DraftSettings) {
         (sc) => html`<option value="${sc.id}" ${sc.id === s.scenarioId ? html`selected` : ''}>${sc.prompt}</option>`,
       )}</select></label>`;
   }
+  if (s.mode === 'blind') {
+    return html`<label class="field">Pick from
+      <select data-setting="group"><option value="">Any group</option>${groups.map(
+        (g) => html`<option value="${g}" ${g === s.group ? html`selected` : ''}>${groupLabel[g] ?? g}</option>`,
+      )}</select></label>
+      <p class="muted">The category stays hidden until the showdown.</p>`;
+  }
   if (s.mode === 'custom') {
     const saved = loadCustom();
     if (!saved.length) return html`<p>You have no custom categories yet. <button type="button" class="small ghost" data-action="go" data-to="custom">Make a category</button></p>`;
     return html`<label class="field">Your category
-      <select data-setting="categoryId">${saved.map(
-        (c) => html`<option value="custom:${c.id}" ${`custom:${c.id}` === s.categoryId ? html`selected` : ''}>${c.name}</option>`,
+      <select data-setting="custom">${saved.map(
+        (c) => html`<option value="${c.id}" ${customId(c.name, c.items) === s.categoryId ? html`selected` : ''}>${c.name}</option>`,
       )}</select></label>`;
   }
-  const groups = [...new Set(categories.map((c) => c.group))];
   return html`<label class="field">Category
     <select data-setting="categoryId">${groups.map(
       (g) => html`<optgroup label="${groupLabel[g] ?? g}">${categories

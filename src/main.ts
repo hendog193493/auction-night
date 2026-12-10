@@ -13,5 +13,7 @@ import { DEV_VIEWS } from './ui/dev-views';
 const devView = import.meta.env.DEV ? new URLSearchParams(location.search).get('view') : null;
 const store = devView && DEV_VIEWS[devView] ? createFakeStore(DEV_VIEWS[devView]) : undefined;
 
+// Dev only: lets a browser session drive the fake store.
+if (import.meta.env.DEV) Object.assign(window, { devStore: store });
 mountApp(document.getElementById('app')!, document.getElementById('live')!, { store });
 registerSW({ immediate: true });
