@@ -55,16 +55,12 @@ const WIN_LINES = {
     'A rout. {w} could have stopped bidding early.',
   ],
 };
-const BEST_LINES = [
-  '{best} was the pick of the night for {name}.',
-  'Getting {best} set the tone for {name}.',
-  '{name} will be glad they paid up for {best}.',
+const SIDE_LINES = [
+  '{name} leaned on {best}, but {weak} was a soft spot.',
+  'For {name}, {best} carried the roster and {weak} dragged on it.',
+  '{name} got real value from {best}. {weak}, less so.',
 ];
-const WEAK_LINES = [
-  '{weak} held {name} back.',
-  '{name} would like {weak} back.',
-  '{weak} was the lot {name} should have let go.',
-];
+const SINGLE_LINE = '{name} put everything on {best}.';
 const EMPTY_LINE = '{name} went home with nothing worth judging.';
 
 const fill = (t: string, vars: Record<string, string>) => t.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? '');
@@ -87,14 +83,14 @@ export function aiJudge(s: DraftState): JudgeResult {
   const margin = Math.abs(scores[0] - scores[1]);
   const band = margin < CLOSE ? 'close' : margin < CLEAR ? 'clear' : 'big';
   const pick = (list: string[]) => list[Math.floor(r() * list.length)];
-  const loser = winner === 0 ? 1 : 0;
-  const ranked = (d: Drafter) => [...d.roster].sort((a, b) => itemScore(b.item, weights) - itemScore(a.item, weights));
-  const w = s.drafters[winner];
-  const l = s.drafters[loser];
-  const wr = ranked(w);
-  const lr = ranked(l);
-  const lines = [fill(pick(WIN_LINES[band]), { w: w.name })];
-  lines.push(wr.length ? fill(pick(BEST_LINES), { best: wr[0].item.name, name: w.name }) : fill(EMPTY_LINE, { name: w.name }));
-  lines.push(lr.length ? fill(pick(WEAK_LINES), { weak: lr[lr.length - 1].item.name, name: l.name }) : fill(EMPTY_LINE, { name: l.name }));
+  const side = (seat: Seat) => {
+    const d = s.drafters[seat];
+    const ranked = [...d.roster].sort((x, y) => itemScore(y.item, weights) - itemScore(x.item, weights));
+    if (!ranked.length) return fill(EMPTY_LINE, { name: d.name });
+    const best = ranked[0].item.name;
+    if (ranked.length === 1) return fill(SINGLE_LINE, { name: d.name, best });
+    return fill(pick(SIDE_LINES), { name: d.name, best, weak: ranked[ranked.length - 1].item.name });
+  };
+  const lines = [fill(pick(WIN_LINES[band]), { w: s.drafters[winner].name }), side(winner), side(winner === 0 ? 1 : 0)];
   return { by: 'ai', winner, lines };
 }

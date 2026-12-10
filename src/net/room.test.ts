@@ -163,3 +163,35 @@ describe('secrets never reach the wrong device', () => {
     logs.forEach((l, i) => i !== impIdx && expect(l).toContain(word));
   });
 });
+
+describe('room robustness', () => {
+  it('kicking after an Imposter game does not break the room', async () => {
+    const { host, stores } = await room(['Gus', 'Ann', 'Bo']);
+    host.send({ type: 'startImposter', hint: true });
+    host.send({ type: 'reset' });
+    host.send({ type: 'kick', playerId: stores.Bo.getView().me! });
+    expect(() => host.send({ type: 'startDraft' })).not.toThrow();
+    expect(host.getView().game?.type).toBe('draft');
+  });
+
+  it("a guest's rejected startImposter does not reshuffle secrets", async () => {
+    const { net, host, stores } = await room(['Gus', 'Ann', 'Bo']);
+    host.send({ type: 'startImposter', hint: true });
+    const before = JSON.stringify(stores.Ann.getView().game);
+    stores.Bo.leave();
+    stores.Gus.send({ type: 'startImposter', hint: true });
+    expect(stores.Gus.getView().error).toMatch(/Only the host/);
+    expect(JSON.stringify(stores.Ann.getView().game)).toBe(before);
+    const secrets = new Set(net.received.get('Ann')!.map((m) => JSON.parse(m)).filter((m) => m.view?.game?.type === 'imposter')
+      .map((m) => JSON.stringify(m.view.game.imposter.secrets)));
+    expect(secrets.size).toBe(1);
+  });
+
+  it('malformed guest commands get a plain error and the host keeps going', async () => {
+    const { host, stores } = await room(['Gus', 'Ann', 'Bo']);
+    host.send({ type: 'startImposter', hint: true });
+    stores.Gus.send({ type: 'imposter' } as never);
+    expect(stores.Gus.getView().error).toMatch(/try again/);
+    expect(host.getView().game?.type).toBe('imposter');
+  });
+});

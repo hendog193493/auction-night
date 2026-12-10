@@ -72,6 +72,20 @@ describe('AI Judge result', () => {
     const text = a.lines.join(' ').replace(/Boat lot [A-Z]/g, '');
     expect(text).not.toMatch(/\d/);
     expect(text).toMatch(/Red|Blue/);
+    // each side's best and weakest pick are named
+    const named = ['Boat lot A', 'Boat lot B', 'Boat lot C', 'Boat lot D', 'Boat lot E', 'Boat lot F', 'Boat lot G', 'Boat lot H', 'Boat lot I', 'Boat lot J']
+      .filter((n) => a.lines.join(' ').includes(n));
+    expect(named).toHaveLength(4);
+  });
+
+  it('handles one-item and empty rosters', () => {
+    const items = FIX_CONTENT.categories[0].items;
+    const s = showdown(4, (s) => {
+      s.drafters[0].roster = [{ item: items[0], price: 1 }];
+    });
+    const lines = aiJudge(s).lines.join(' ');
+    expect(lines).toContain('Boat lot A');
+    expect(lines).toContain('nothing worth judging');
   });
 
   it('tie on score goes to more money left, then a seeded coin flip', () => {

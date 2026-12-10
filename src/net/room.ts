@@ -79,7 +79,7 @@ export function createHostStore(opts: HostOptions): RoomStore {
   }
 
   function broadcast() {
-    if (status !== 'connecting') status = core.game ? 'playing' : 'lobby';
+    if (status === 'lobby' || status === 'playing') status = core.game ? 'playing' : 'lobby';
     schedule();
     for (const p of players) {
       if (p === host || !p.conn || !p.connected) continue;
@@ -91,7 +91,6 @@ export function createHostStore(opts: HostOptions): RoomStore {
   }
 
   function setCore(next: Core) {
-    if (next.game?.type !== core.game?.type || (next.game && !core.game)) votes.clear();
     core = next;
   }
 
@@ -140,13 +139,16 @@ export function createHostStore(opts: HostOptions): RoomStore {
     if (cmd.type === 'kick') return kick(cmd.playerId, who);
     if (cmd.type === 'vote') return vote(cmd.seat, who);
     const seated = (s: Seat) => players.find((p) => p.seat === s)?.name ?? `Player ${s + 1}`;
-    if (cmd.type === 'startImposter') imposterIds = connected().map((p) => p.id);
+    const ids = cmd.type === 'startImposter' ? connected().map((p) => p.id) : imposterIds;
     const r = runCommand(core, cmd, from, {
       names: [seated(0), seated(1)],
-      players: imposterIds.map((id) => players.find((p) => p.id === id)!.name),
+      players: ids.map((id) => players.find((p) => p.id === id)?.name ?? 'Gone'),
     });
-    if (r.ok) setCore(r.core);
-    else who.error = r.error;
+    if (r.ok) {
+      setCore(r.core);
+      imposterIds = ids;
+      if (['startDraft', 'startImposter', 'reset'].includes(cmd.type)) votes.clear();
+    } else who.error = r.error;
     broadcast();
   }
 
@@ -212,7 +214,13 @@ export function createHostStore(opts: HostOptions): RoomStore {
         broadcast();
       } else if (msg.t === 'cmd' && me && msg.cmd && typeof msg.cmd === 'object') {
         const idx = imposterIds.indexOf(me.id);
-        apply(msg.cmd, { host: false, seat: me.seat, player: idx }, me);
+        try {
+          apply(msg.cmd, { host: false, seat: me.seat, player: idx }, me);
+        } catch {
+          // Malformed guest command: never let it break the host.
+          me.error = "That didn't work. Update the page and try again.";
+          broadcast();
+        }
       }
     });
     conn.onClose(() => {
