@@ -56,7 +56,7 @@ export function createHostStore(opts: HostOptions): RoomStore {
   const connected = () => players.filter((p) => p.connected);
   const voters = () => {
     const audience = connected().filter((p) => p.seat === null);
-    return audience.length ? audience : players.filter((p) => p.seat !== null);
+    return audience.length ? audience : connected().filter((p) => p.seat !== null);
   };
 
   function viewFor(p: Player): View {

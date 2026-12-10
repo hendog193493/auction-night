@@ -182,7 +182,7 @@ describe('views', () => {
     let s = start({ mode: 'blind', categoryId: '', group: 'sports', judge: 'friend' });
     const v = draftView(s);
     const json = JSON.stringify(v);
-    expect(json).not.toMatch(/Secret Boats|Tiny Pool|fix-boats|fix-tiny|ratings":\[/);
+    expect(json).not.toMatch(/Secret Boats|Tiny Pool|fix-boats|fix-tiny|ratings":\[|sports|round/);
     expect(v.category.name).toBeNull();
     while (kind(s) !== 'showdown') s = act(s, timeoutAction(s)!);
     expect(draftView(s).category.name).not.toBeNull();

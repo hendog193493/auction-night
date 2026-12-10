@@ -163,13 +163,13 @@ export function setFriendResult(prev: DraftState, winner: Seat | null): Result<D
   return { ok: true, state: { ...prev, result } };
 }
 
-const hideItem = (it: Item): Item => ({ ...it, ratings: null });
-
 export function draftView(s: DraftState): DraftView {
   const hidden = s.settings.mode === 'blind' && s.phase.kind !== 'showdown';
+  // Tags can hint at a hidden category, so Blind Draft drops them too.
+  const hideItem = (it: Item): Item => ({ ...it, ratings: null, tags: hidden ? [] : it.tags });
   const p = s.phase;
   return {
-    settings: { ...s.settings, categoryId: hidden ? '' : s.category.id },
+    settings: { ...s.settings, categoryId: hidden ? '' : s.category.id, group: hidden ? null : s.settings.group },
     category: { id: hidden ? '' : s.category.id, name: hidden ? null : s.category.name },
     scenarioPrompt: s.scenario?.prompt ?? null,
     drafters: s.drafters.map((d) => ({ ...d, roster: d.roster.map((o) => ({ ...o, item: hideItem(o.item) })) })) as DraftView['drafters'],

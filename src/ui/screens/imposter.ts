@@ -63,6 +63,7 @@ function describe(view: View, iv: ImposterView, ui: Ui) {
 function vote(view: View, iv: ImposterView, ui: Ui) {
   const local = view.room === null;
   const voter = local ? ui.voter : myIndex(iv);
+  if (voter < 0) return html`<h2>Voting</h2><p>You joined after the secrets were dealt, so you're watching this round. ${timer(view.deadline)}</p>`;
   if (!local && iv.voted[voter]) return html`<h2>Vote cast</h2><p>Waiting for everyone else. ${timer(view.deadline)}</p>`;
   if (local && voter >= iv.players.length) return html`<h2>Counting the votes</h2>`;
   return html`<h2>${local ? `${iv.players[voter]}, who is the imposter?` : 'Who is the imposter?'}</h2>

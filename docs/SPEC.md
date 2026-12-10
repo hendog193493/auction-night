@@ -40,7 +40,8 @@ roster size and skips. The judge cannot change after the draft starts.
 ## Online rooms
 - Host gets a 4-digit code and QR. Others join with a display name. Host is source of truth.
 - 2 drafters; everyone else is audience.
-- Host settings: turn timer (20s; timeout = pass), vote length (30s), budget, roster size,
+- Host settings: turn timer (20s; timeout = pass; where passing is not allowed, a free or
+  forced $1 item is taken), vote length (30s), budget, roster size,
   skips, judge, remove player.
 - Rejoin with the same code restores your seat. Clear message if the host leaves.
 - Secrets (imposter word, hidden category) only reach devices allowed to see them.
