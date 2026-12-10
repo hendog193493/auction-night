@@ -156,6 +156,8 @@ describe('setup', () => {
     expect(createDraft(fixSettings({ rosterSize: 6 }), FIX_CONTENT, ['a', 'b'], 1).ok).toBe(false);
     expect(createDraft(fixSettings({ mode: 'custom' }), FIX_CONTENT, ['a', 'b'], 1).ok).toBe(false);
     expect(createDraft(fixSettings({ categoryId: 'nope' }), FIX_CONTENT, ['a', 'b'], 1).ok).toBe(false);
+    // Custom mode never falls back to a rated category
+    expect(createDraft(fixSettings({ mode: 'custom', judge: 'friend' }), FIX_CONTENT, ['a', 'b'], 1).ok).toBe(false);
   });
 
   it('build the best uses the scenario category', () => {

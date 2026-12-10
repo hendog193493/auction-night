@@ -32,6 +32,7 @@ export function createDraft(
     category = content.categories.find((c) => c.id === settings.categoryId);
   }
   if (!category) return fail('That category is missing. Pick another one.');
+  if (settings.mode === 'custom' && category.group !== 'custom') return fail('Make a custom category first, or pick another mode.');
   if (settings.judge === 'ai' && !category.weights) return fail('This category has no ratings. Switch the judge to Friend judge.');
 
   const drafter = (name: string) => ({ name, money: settings.budget, roster: [], skipsLeft: settings.skips });
