@@ -6,7 +6,7 @@ function decide(view: View, d: DraftView) {
   const [a, b] = d.drafters;
   if (d.settings.judge === 'ai') return html`<p>The AI Judge is weighing the rosters.</p>`;
   if (view.room === null) {
-    return html`<h3>Who built the better roster?</h3>
+    return html`<div class="judge-pick"><h3>Who built the better roster?</h3></div>
       <p class="muted">Hand the phone to a friend and let them pick.</p>
       <div class="actions">
         <button class="p1" data-action="judge" data-seat="0" data-key="j0">${a.name} wins</button>
@@ -17,7 +17,7 @@ function decide(view: View, d: DraftView) {
   const v = view.vote;
   if (v?.mine != null) return html`<p>You voted for ${d.drafters[v.mine].name}. Waiting for the rest of the room. ${timer(view.deadline)}</p>`;
   if (v?.canVote) {
-    return html`<h3>Vote for the better roster</h3>
+    return html`<div class="judge-pick"><h3>Vote for the better roster</h3></div>
       <p class="muted">${timer(view.deadline)}</p>
       <div class="actions">
         <button class="p1" data-action="vote" data-seat="0" data-key="v0">${a.name}</button>
@@ -33,8 +33,11 @@ function verdict(view: View, d: DraftView) {
   const by = r.by === 'ai' ? 'The AI Judge' : 'The room';
   const host = view.room === null || view.room.isHost;
   return html`<section class="verdict" aria-live="polite">
-    <p class="muted">${by} has decided.</p>
-    <h1>${w === null ? "It's a tie." : html`${d.drafters[w].name} wins.`}</h1>
+    <div class="verdict-card">
+      <p class="by">${by} has decided.</p>
+      <h1>${w === null ? "It's a tie." : html`<span class="${w === 0 ? 'p1' : 'p2'}">${d.drafters[w].name}</span> wins.`}</h1>
+      ${w === null ? '' : html`<div class="stamp ${w === 0 ? '' : 'p2'}" aria-hidden="true">Sold</div>`}
+    </div>
     <div class="lines">${r.lines.map((l) => html`<p>${l}</p>`)}</div>
   </section>
   <div class="actions">
@@ -44,9 +47,9 @@ function verdict(view: View, d: DraftView) {
 }
 
 export function showdownScreen(view: View, d: DraftView) {
-  return html`<h2>Showdown</h2>
+  return html`<header class="showdown-head"><h2>Showdown</h2>
     <h3>${d.category.name ?? 'Hidden category'}</h3>
-    ${d.scenarioPrompt ? html`<p>Build the best ${d.scenarioPrompt}.</p>` : ''}
+    ${d.scenarioPrompt ? html`<p class="muted">Build the best ${d.scenarioPrompt}.</p>` : ''}</header>
     ${d.result ? verdict(view, d) : decide(view, d)}
     <div class="spacer"></div>${rosters(d)}`;
 }

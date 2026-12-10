@@ -20,15 +20,15 @@ export function imposterSetup(ui: Ui) {
     <form data-form="imposter-start" novalidate>
       <fieldset><legend>Players (${n})</legend>
       ${ui.imposterPlayers.map(
-        (p, i) => html`<div class="row" style="margin-bottom:.5rem">
-          <label style="flex:3"><span class="sr-only">Player ${i + 1} name</span><input type="text" maxlength="20" data-player="${i}" value="${p}" placeholder="Player ${i + 1}" autocomplete="off"></label>
-          ${n > 3 ? html`<button type="button" class="small ghost" style="flex:0 0 auto" data-action="drop-player" data-i="${i}" data-key="drop-${i}">Remove</button>` : ''}
+        (p, i) => html`<div class="player-row"><span class="num" aria-hidden="true">${i + 1}</span>
+          <label><span class="sr-only">Player ${i + 1} name</span><input type="text" maxlength="20" data-player="${i}" value="${p}" placeholder="Player ${i + 1}" autocomplete="off"></label>
+          ${n > 3 ? html`<button type="button" class="small ghost" data-action="drop-player" data-i="${i}" data-key="drop-${i}">Remove</button>` : ''}
         </div>`,
       )}
       ${n < MAX_PLAYERS ? html`<button type="button" class="ghost block" data-action="add-player" data-key="add">Add a player</button>` : ''}
       </fieldset>
-      <label class="row" style="gap:.75rem;margin-bottom:1.25rem"><input type="checkbox" data-hint ${ui.imposterHint ? html`checked` : ''} style="flex:0 0 1.5rem;height:1.5rem">
-        <span style="flex:1">Give the imposter a hint</span></label>
+      <label class="check"><input type="checkbox" data-hint ${ui.imposterHint ? html`checked` : ''}>
+        <span>Give the imposter a hint</span></label>
       <button class="block" type="submit" data-key="start">Deal the secrets</button>
     </form>`;
 }
@@ -51,7 +51,7 @@ function describe(view: View, iv: ImposterView, ui: Ui) {
   const local = view.room === null;
   const speaker = iv.players[iv.speaker];
   const mine = local || view.room!.isHost || myIndex(iv) === iv.speaker;
-  return html`<p class="muted">Round ${iv.round} of 2</p>
+  return html`<p class="round">Round ${iv.round} of 2</p>
     <h2>${speaker}, describe it</h2>
     <p>One short clue. Don't say the word.</p>
     ${mine ? html`<button class="block" data-action="imp-next" data-key="next">${speaker} is done</button>` : ''}

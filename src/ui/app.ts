@@ -268,6 +268,7 @@ export function mountApp(root: HTMLElement, live: HTMLElement, opts: AppOptions 
       if (!name) return set({ join: { ...ui.join, error: 'Enter a name so the room knows who you are.' } });
       ui = { ...ui, join: { ...ui.join, error: null } };
       useStore(openHost(name));
+      if (!view().settings.categoryId && categories[0]) settings({ categoryId: categories[0].id });
     },
     join: () => {
       const { code, name } = ui.join;

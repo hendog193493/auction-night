@@ -9,7 +9,7 @@ function people(room: RoomInfo, me: string | null) {
   return html`<ul class="people">${room.players.map((p) => {
     const role = p.seat === null ? 'Audience' : `Drafter ${p.seat + 1}`;
     return html`<li>
-      <span><span class="dot ${p.seat === null ? '' : p.seat === 0 ? 'p1' : 'p2'}" aria-hidden="true"></span>${p.name}${p.id === me ? ' (you)' : ''}<span class="muted">, ${role}${p.connected ? '' : ', away'}</span></span>
+      <span><span class="dot ${p.seat === null ? '' : p.seat === 0 ? 'p1' : 'p2'}" aria-hidden="true"></span><span class="who">${p.name}</span>${p.id === me ? ' (you)' : ''}<span class="muted">, ${role}${p.connected ? '' : ', away'}</span></span>
       ${room.isHost && p.id !== me ? html`<button class="small ghost" data-action="kick" data-id="${p.id}" data-key="kick-${p.id}">Remove ${p.name}</button>` : ''}
     </li>`;
   })}</ul>`;
@@ -22,13 +22,14 @@ export function hostLobby(view: View, ui: Ui) {
   const canImposter = room.players.filter((p) => p.connected).length >= 3;
   return html`<button class="back" data-action="leave">Close the room</button>
     <h2>Your room</h2>
-    <p>Friends open this page and join with the code, or scan the code below.</p>
-    <div class="code" aria-label="Room code ${room.code.split('').join(' ')}">${room.code}</div>
-    <div class="qr" data-qr="${joinUrl(room.code)}" role="img" aria-label="QR code to join room ${room.code}"></div>
-    <div class="spacer"></div>
-    <h3>In the room (${room.players.length})</h3>
+    <p class="muted">Friends open this page and join with the code, or scan it.</p>
+    <section class="ticket">
+      <div><span class="label">Room code</span>
+        <div class="code" aria-label="Room code ${room.code.split('').join(' ')}">${room.code.split('').map((c) => html`<span>${c}</span>`)}</div></div>
+      <div class="qr" data-qr="${joinUrl(room.code)}" role="img" aria-label="QR code to join room ${room.code}"></div>
+    </section>
+    <span class="section-label">In the room (${room.players.length})</span>
     ${people(room, view.me)}
-    <div class="spacer"></div>
     <h2>Settings</h2>
     <form data-form="host-start" novalidate>
       ${settingsForm(view)}
@@ -36,8 +37,8 @@ export function hostLobby(view: View, ui: Ui) {
       ${canDraft ? '' : html`<p id="need2" class="muted">You need two drafters in the room to start.</p>`}
     </form>
     <div class="spacer"></div>
-    <label class="row" style="gap:.75rem;margin-bottom:1rem"><input type="checkbox" data-hint ${ui.imposterHint ? html`checked` : ''} style="flex:0 0 1.5rem;height:1.5rem">
-      <span style="flex:1">Give the imposter a hint</span></label>
+    <label class="check"><input type="checkbox" data-hint ${ui.imposterHint ? html`checked` : ''}>
+      <span>Give the imposter a hint</span></label>
     <button class="ghost block" data-action="start-imposter-online" data-key="imp" ${canImposter ? '' : html`disabled`}>Play Imposter instead</button>
     ${canImposter ? '' : html`<p class="muted">Imposter needs at least 3 people in the room.</p>`}`;
 }

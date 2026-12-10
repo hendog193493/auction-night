@@ -90,16 +90,16 @@ export function settingsForm(view: View) {
 }
 
 export function setupScreen(view: View, ui: Ui) {
-  return html`<button class="back" data-action="leave">Back</button>
-  <h2>Set up the draft</h2>
+  return html`<header class="screen-head"><button class="back" data-action="leave">Back</button>
+  <h2>Set up the draft</h2></header>
   <form data-form="local-start" novalidate>
     ${settingsForm(view)}
     <fieldset><legend>Drafters</legend>
-      <div class="row">
+      <div class="paddle-names">
         <label class="field paddle-name"><span><span class="dot p1"></span>Paddle 1</span><input type="text" maxlength="20" data-name="0" value="${ui.names[0]}" placeholder="Drafter 1" autocomplete="off"></label>
         <label class="field paddle-name"><span><span class="dot p2"></span>Paddle 2</span><input type="text" maxlength="20" data-name="1" value="${ui.names[1]}" placeholder="Drafter 2" autocomplete="off"></label>
       </div>
     </fieldset>
-    <button class="block" type="submit" data-key="start">Start the draft</button>
+    <div class="dock"><button class="block" type="submit" data-key="start">Start the draft</button></div>
   </form>`;
 }

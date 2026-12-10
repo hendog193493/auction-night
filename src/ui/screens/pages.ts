@@ -4,30 +4,36 @@ import { html } from '../html';
 import type { Ui } from '../state';
 
 export function homeScreen() {
-  const entry = (action: string, key: string, name: string, note: string, to = '') =>
-    html`<li><button class="entry" data-action="${action}" ${to ? html`data-to="${to}"` : ''} data-key="${key}">
-      <span class="entry-name">${name}</span><span class="entry-note">${note}</span></button></li>`;
-  return html`<header class="home-title">
+  const tile = (action: string, key: string, name: string, note: string, to = '') =>
+    html`<button class="ghost" data-action="${action}" ${to ? html`data-to="${to}"` : ''} data-key="${key}">
+      <span class="entry-name">${name}</span><span class="entry-note">${note}</span></button>`;
+  const link = (action: string, key: string, label: string, to = '') =>
+    html`<button data-action="${action}" ${to ? html`data-to="${to}"` : ''} data-key="${key}">${label}</button>`;
+  return html`<div class="home">
+    <header class="home-title">
       <div class="mark" aria-hidden="true">
-        <span class="paddle up"><span class="face">1</span><span class="handle"></span></span>
-        <span class="paddle p2 up"><span class="face">2</span><span class="handle"></span></span>
+        <span class="paddle"><span class="face">1</span><span class="handle"></span></span>
+        <span class="paddle p2"><span class="face">2</span><span class="handle"></span></span>
       </div>
-      <h1>Auction Night</h1>
-      <p>Two drafters bid on lots from one category. Build the better roster, then let a judge decide.</p>
+      <h1 class="wordmark"><span>Auction</span><span>Night</span></h1>
+      <p>Bid on lots from one category. Build the better roster. Let a judge decide.</p>
     </header>
     <nav aria-label="Start a game">
       <button class="lead" data-action="play-local" data-key="local">
         <span class="entry-name">Play on one phone</span>
         <span class="entry-note">Two drafters pass one phone back and forth.</span>
       </button>
-      <ul class="sale">
-        ${entry('host', 'host', 'Host a room', 'Everyone plays on their own phone. You get a code to share.')}
-        ${entry('go', 'join', 'Join a room', 'Enter the 4-digit code from the host.', 'join')}
-        ${entry('play-imposter', 'imp', 'Play Imposter', 'Three or more players. One of you doesn\'t know the word.')}
-        ${entry('go', 'custom', 'Make a category', 'Type your own list of lots. A friend judges it.', 'custom')}
-        ${entry('go', 'howto', 'How to play', 'The rules, start to finish.', 'howto')}
-      </ul>
-    </nav>`;
+      <div class="pair">
+        ${tile('host', 'host', 'Host a room', 'Everyone on their own phone.')}
+        ${tile('go', 'join', 'Join a room', 'Got a 4-digit code?', 'join')}
+      </div>
+      <div class="links">
+        ${link('play-imposter', 'imp', 'Play Imposter')}
+        ${link('go', 'custom', 'Make a category', 'custom')}
+        ${link('go', 'howto', 'How to play', 'howto')}
+      </div>
+    </nav>
+  </div>`;
 }
 
 export function howtoScreen() {

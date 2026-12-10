@@ -20,11 +20,11 @@ export function rosters(d: DraftView) {
 }
 
 export const categoryLine = (d: DraftView) =>
-  html`<div class="row" style="justify-content:space-between">
-    <h3 style="flex:2 1 auto;margin:0">${d.category.name ?? 'Hidden category'}</h3>
-    <span class="muted" style="flex:0 0 auto">${d.poolLeft} lots left</span>
+  html`<div class="draft-head">
+    <h3 class="cat">${d.category.name ?? 'Hidden category'}</h3>
+    <span class="left">${d.poolLeft} lots left</span>
   </div>
-  ${d.scenarioPrompt ? html`<p>Build the best ${d.scenarioPrompt}.</p>` : ''}`;
+  ${d.scenarioPrompt ? html`<p class="scenario">Build the best ${d.scenarioPrompt}.</p>` : ''}`;
 
 export const eventKey = (e: DraftEvent | null) =>
   e ? `${e.kind}:${e.item.id}:${'seat' in e ? e.seat : ''}:${'price' in e ? e.price : ''}` : '';
@@ -58,6 +58,7 @@ function lotCard(d: DraftView, ui: Ui) {
     status = p.price ? html`${d.drafters[p.turn].name} gets it for <span class="tag">${money(p.price)}</span>` : html`Free to ${d.drafters[p.turn].name}`;
   }
   return html`<article class="lot" aria-label="Current lot">
+    <span class="hole" aria-hidden="true"></span>
     <div class="lotno">Up for auction</div>
     <div class="name">${p.item.name}</div>
     <div class="status">${status}</div>
@@ -73,7 +74,7 @@ function bidders(d: DraftView) {
       <div class="paddle ${cls(s)} ${high === s ? 'up' : ''}" aria-hidden="true"><div class="face">${s + 1}</div><div class="handle"></div></div>
       <div class="who">${d.drafters[s].name}${high === s ? html`<span class="sr-only"> holds the high bid</span>` : ''}</div>
       <div class="left"><span class="tag">${money(d.drafters[s].money)}</span></div>
-      <div class="muted">${d.drafters[s].skipsLeft} skip${d.drafters[s].skipsLeft === 1 ? '' : 's'} left</div>
+      <div class="skips">${d.drafters[s].skipsLeft} skip${d.drafters[s].skipsLeft === 1 ? '' : 's'} left</div>
     </div>`,
   )}</div>`;
 }
@@ -84,7 +85,7 @@ function actions(view: View, d: DraftView, ui: Ui) {
   const me = d.drafters[p.turn];
   const mine = view.room === null || view.mySeat === p.turn;
   if (!mine) return html`<p class="muted">Waiting for ${me.name}. ${timer(view.deadline)}</p>`;
-  const who = view.room === null ? html`<p><strong>${me.name}</strong>, your move. ${timer(view.deadline)}</p>` : html`<p><strong>Your move.</strong> ${timer(view.deadline)}</p>`;
+  const who = view.room === null ? html`<p class="move"><span><strong>${me.name}</strong>, your move.</span> ${timer(view.deadline)}</p>` : html`<p class="move"><strong>Your move.</strong> ${timer(view.deadline)}</p>`;
   const skip = me.skipsLeft > 0
     ? html`<button class="ghost full" data-action="skip" data-key="skip">Skip this lot (${me.skipsLeft} left)</button>`
     : '';
@@ -103,9 +104,9 @@ function actions(view: View, d: DraftView, ui: Ui) {
   const amount = Math.min(Math.max(ui.bid ?? min, min), me.money);
   return html`${who}<div class="actions">
     ${canBid
-      ? html`<div class="full stepper" style="justify-content:space-between">
+      ? html`<div class="full bidline">
           <button class="ghost" data-action="bid-step" data-delta="-1" data-key="bid-" aria-label="Lower bid" ${amount <= min ? html`disabled` : ''}>−</button>
-          <button class="${cls(p.turn)}" style="flex:1" data-action="bid" data-amount="${amount}" data-key="bid">Bid ${money(amount)}</button>
+          <button class="${cls(p.turn)}" data-action="bid" data-amount="${amount}" data-key="bid">Bid ${money(amount)}</button>
           <button class="ghost" data-action="bid-step" data-delta="1" data-key="bid+" aria-label="Raise bid" ${amount >= me.money ? html`disabled` : ''}>+</button>
         </div>`
       : html`<p class="full">You can't beat ${money(min - 1)} with ${money(me.money)} left.</p>`}
