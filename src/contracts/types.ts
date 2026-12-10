@@ -33,7 +33,10 @@ export type DraftMode = 'standard' | 'blind' | 'build' | 'custom';
 export interface DraftSettings {
   judge: JudgeKind;
   mode: DraftMode;
-  categoryId: string; // for "build" this is taken from the scenario
+  /** Ignored for "build" (taken from the scenario) and "blind" (engine picks at random). */
+  categoryId: string;
+  /** Blind Draft: the engine picks a random rated category from this group (null = any group). */
+  group: string | null;
   scenarioId: string | null;
   budget: number;
   rosterSize: number; // 3-5
@@ -93,10 +96,14 @@ export interface DraftState {
   result: JudgeResult | null;
 }
 
-/** What a device sees. Category name is null in Blind Draft until the showdown. */
+/**
+ * What a device sees. Every item has ratings: null (never show numbers or stats).
+ * Item ids are opaque. In Blind Draft, category id/name and settings.categoryId are
+ * empty until the showdown.
+ */
 export interface DraftView {
   settings: DraftSettings;
-  category: { id: string; name: string | null; stats: Four<string> | null };
+  category: { id: string; name: string | null };
   scenarioPrompt: string | null;
   drafters: [Drafter, Drafter];
   phase: DraftPhase;
@@ -166,7 +173,7 @@ export interface View {
   game: GameView | null; // null = setup / lobby
   /** Friend-judge online vote: which seat I voted for, and whether I may vote. */
   vote: { canVote: boolean; mine: Seat | null } | null;
-  deadline: number | null; // epoch ms when the turn timer or vote ends
+  deadline: number | null; // epoch ms on THIS device when the turn timer or vote ends
   error: string | null; // plain sentence, says what to do next
 }
 
@@ -191,6 +198,7 @@ export const DEFAULT_SETTINGS: DraftSettings = {
   judge: 'ai',
   mode: 'standard',
   categoryId: '',
+  group: null,
   scenarioId: null,
   budget: 20,
   rosterSize: 5,
