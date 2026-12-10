@@ -185,6 +185,7 @@ export type Command =
   | { type: 'imposter'; action: ImposterAction }
   | { type: 'judgePick'; winner: Seat | null } // pass-and-play friend judge (null = tie)
   | { type: 'vote'; seat: Seat } // online friend judge vote
+  | { type: 'custom'; name: string; items: string[] } // add a custom category (host/local), then pick it by id
   | { type: 'kick'; playerId: string } // host only
   | { type: 'reset' }; // back to setup / lobby
 
